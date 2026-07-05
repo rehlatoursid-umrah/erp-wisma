@@ -79,3 +79,56 @@ export async function DELETE(
         return NextResponse.json({ error: 'Gagal menghapus staff' }, { status: 500 })
     }
 }
+
+/**
+ * PATCH /api/staff/[id]
+ * Updates a user's role by ID. Only accessible by sekretaris.
+ */
+export async function PATCH(
+    req: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    try {
+        const payload = await getPayload({ config: await configPromise })
+        const reqHeaders = await headers()
+        const { user } = await payload.auth({ headers: reqHeaders })
+
+        if (!user) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
+        if (user.role !== 'sekretaris') {
+            return NextResponse.json({ error: 'Forbidden — hanya Sekretaris yang bisa mengubah role staff' }, { status: 403 })
+        }
+
+        const { id } = await params
+        const body = await req.json()
+        const { role } = body
+
+        if (!role) {
+            return NextResponse.json({ error: 'Role wajib diisi' }, { status: 400 })
+        }
+
+        // Prevent sekretaris from changing their own role to avoid lockout
+        if (id === user.id) {
+            return NextResponse.json({ error: 'Anda tidak bisa mengubah role akun sendiri' }, { status: 400 })
+        }
+
+        // Update user
+        await payload.update({
+            collection: 'users',
+            id,
+            data: {
+                role,
+            },
+        })
+
+        return NextResponse.json({
+            success: true,
+            message: 'Role staff berhasil diperbarui',
+        })
+    } catch (error) {
+        console.error('Error updating staff role:', error)
+        return NextResponse.json({ error: 'Gagal memperbarui role staff' }, { status: 500 })
+    }
+}

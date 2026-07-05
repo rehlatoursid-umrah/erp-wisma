@@ -21,6 +21,7 @@ import {
     AlertTriangle,
     Loader2,
     UserCircle2,
+    Pencil,
 } from 'lucide-react'
 
 // ── Types ──
@@ -103,6 +104,12 @@ export default function StaffManagementPage() {
     const [deleteLoading, setDeleteLoading] = useState(false)
     const [deleteError, setDeleteError] = useState('')
 
+    // ── Edit role modal ──
+    const [editTarget, setEditTarget] = useState<StaffMember | null>(null)
+    const [editRoleValue, setEditRoleValue] = useState('')
+    const [editLoading, setEditLoading] = useState(false)
+    const [editError, setEditError] = useState('')
+
     // ── Toast ──
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
 
@@ -160,6 +167,37 @@ export default function StaffManagementPage() {
     })
 
     // ── Add Staff ──
+    const handleEditRole = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!editTarget) return
+
+        setEditLoading(true)
+        setEditError('')
+        
+        try {
+            const res = await fetch(`/api/staff/${editTarget.id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: editRoleValue }),
+            })
+
+            const data = await res.json()
+
+            if (!res.ok) {
+                setEditError(data.error || 'Gagal memperbarui role staff')
+                return
+            }
+
+            setToast({ message: 'Role staff berhasil diperbarui', type: 'success' })
+            setEditTarget(null)
+            fetchStaff()
+        } catch (err) {
+            setEditError('Terjadi kesalahan jaringan')
+        } finally {
+            setEditLoading(false)
+        }
+    }
+
     const handleAddStaff = async (e: React.FormEvent) => {
         e.preventDefault()
         setAddError('')
@@ -340,21 +378,107 @@ export default function StaffManagementPage() {
                                             })}
                                         </span>
                                         {staff.id !== currentUser?.id && (
-                                            <button
-                                                className="staff-delete-btn"
-                                                onClick={() => {
-                                                    setDeleteTarget(staff)
-                                                    setDeletePassword('')
-                                                    setDeleteError('')
-                                                }}
-                                                title="Hapus staff"
-                                            >
-                                                <Trash2 size={15} />
-                                            </button>
+                                            <div style={{ display: 'flex', gap: '8px' }}>
+                                                <button
+                                                    className="staff-delete-btn"
+                                                    style={{ backgroundColor: '#f3f4f6', color: '#4b5563' }}
+                                                    onClick={() => {
+                                                        setEditTarget(staff)
+                                                        setEditRoleValue(staff.role)
+                                                        setEditError('')
+                                                    }}
+                                                    title="Edit Role"
+                                                >
+                                                    <Pencil size={15} />
+                                                </button>
+                                                <button
+                                                    className="staff-delete-btn"
+                                                    onClick={() => {
+                                                        setDeleteTarget(staff)
+                                                        setDeletePassword('')
+                                                        setDeleteError('')
+                                                    }}
+                                                    title="Hapus staff"
+                                                >
+                                                    <Trash2 size={15} />
+                                                </button>
+                                            </div>
                                         )}
                                     </div>
                                 </div>
                             ))}
+                        </div>
+                    )}
+
+                    {/* ═══ EDIT ROLE MODAL ═══ */}
+                    {editTarget && (
+                        <div className="staff-modal-overlay" onClick={() => !editLoading && setEditTarget(null)}>
+                            <div className="staff-modal" onClick={e => e.stopPropagation()}>
+                                <div className="staff-modal-accent accent-edit" style={{ backgroundColor: '#f59e0b' }} />
+                                <div className="staff-modal-header">
+                                    <div className="staff-modal-title-row">
+                                        <Pencil size={20} color="#f59e0b" />
+                                        <h2>Edit Role Staff</h2>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className="staff-modal-close"
+                                        onClick={() => setEditTarget(null)}
+                                        disabled={editLoading}
+                                    >
+                                        <X size={20} />
+                                    </button>
+                                </div>
+
+                                <div className="staff-delete-warning" style={{ backgroundColor: '#fffbeb', color: '#b45309', border: '1px solid #fde68a' }}>
+                                    <AlertTriangle size={18} />
+                                    <p>Anda akan mengubah role untuk <strong>{editTarget.name}</strong>.</p>
+                                </div>
+
+                                <form onSubmit={handleEditRole} className="staff-modal-form">
+                                    <div className="staff-form-group">
+                                        <label>Role Baru</label>
+                                        <div className="staff-input-icon-wrapper">
+                                            <Shield className="staff-input-icon" size={18} />
+                                            <select
+                                                value={editRoleValue}
+                                                onChange={e => setEditRoleValue(e.target.value)}
+                                                disabled={editLoading}
+                                                className="staff-input-field"
+                                            >
+                                                {ROLE_OPTIONS.map(opt => (
+                                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    {editError && <div className="staff-modal-error">{editError}</div>}
+
+                                    <div className="staff-modal-actions">
+                                        <button
+                                            type="button"
+                                            className="staff-btn-cancel"
+                                            onClick={() => setEditTarget(null)}
+                                            disabled={editLoading}
+                                        >
+                                            Batal
+                                        </button>
+                                        <button
+                                            type="submit"
+                                            className="staff-btn-submit"
+                                            style={{ backgroundColor: '#f59e0b' }}
+                                            disabled={editLoading}
+                                        >
+                                            {editLoading ? (
+                                                <><Loader2 className="animate-spin" size={16} /> Menyimpan...</>
+                                            ) : (
+                                                <><Check size={16} /> Simpan Perubahan</>
+                                            )}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
                     )}
 
