@@ -20,19 +20,8 @@ export const LaporanPiket: CollectionConfig = {
         },
         {
             name: 'namaPetugas',
-            type: 'select',
+            type: 'text',
             required: true,
-            options: [
-                'Ubaidillah Chair',
-                'Obeid Albar',
-                'Habib Arifin Makhtum',
-                'Muaz Widad',
-                'Indra Juliana Salim',
-                'Zulfan Firosi Zulfadhli',
-                'Subhan Hadi',
-                'Rausan Fiqri',
-                'Pengganti Sementara',
-            ],
         },
         {
             name: 'jamMasuk',

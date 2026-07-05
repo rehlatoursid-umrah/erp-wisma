@@ -28,10 +28,25 @@ export default function SekretarisPortal() {
   const [arsipLoading, setArsipLoading] = useState(false)
   const [arsipPdfGen, setArsipPdfGen] = useState<number | null>(null)
 
-  const PETUGAS_LIST = [
-    'Ubaidillah Chair', 'Obeid Albar', 'Habib Arifin Makhtum', 'Muaz Widad',
-    'Indra Juliana Salim', 'Zulfan Firosi Zulfadhli', 'Subhan Hadi', 'Rausan Fiqri', 'Pengganti Sementara'
-  ]
+  const [petugasList, setPetugasList] = useState<string[]>([])
+  const [loadingPetugas, setLoadingPetugas] = useState(true)
+
+  useEffect(() => {
+    const fetchStaff = async () => {
+      try {
+        const res = await fetch('/api/users/list')
+        if (res.ok) {
+          const data = await res.json()
+          setPetugasList(data.map((u: any) => u.name))
+        }
+      } catch (err) {
+        console.error(err)
+      } finally {
+        setLoadingPetugas(false)
+      }
+    }
+    fetchStaff()
+  }, [])
   const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 
   const fetchPiketData = async () => {
@@ -388,9 +403,10 @@ export default function SekretarisPortal() {
               <div style={{ display: 'flex', gap: '12px', marginBottom: '20px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#6b7280' }}>Petugas</label>
-                  <select value={piketPetugas} onChange={e => setPiketPetugas(e.target.value)} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.9rem', minWidth: '200px' }}>
+                  <select value={piketPetugas} onChange={e => setPiketPetugas(e.target.value)} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.9rem', minWidth: '200px' }} disabled={loadingPetugas}>
                     <option value=''>Semua Petugas</option>
-                    {PETUGAS_LIST.map(p => <option key={p} value={p}>{p}</option>)}
+                    {loadingPetugas && <option value="" disabled>Memuat...</option>}
+                    {petugasList.map(p => <option key={p} value={p}>{p}</option>)}
                   </select>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -554,9 +570,10 @@ export default function SekretarisPortal() {
                 <select value={arsipYear} onChange={e => setArsipYear(Number(e.target.value))} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.9rem' }}>
                   {[2025, 2026, 2027].map(y => <option key={y} value={y}>{y}</option>)}
                 </select>
-                <select value={arsipPetugas} onChange={e => setArsipPetugas(e.target.value)} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.9rem', minWidth: '200px' }}>
+                <select value={arsipPetugas} onChange={e => setArsipPetugas(e.target.value)} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.9rem', minWidth: '200px' }} disabled={loadingPetugas}>
                   <option value=''>Semua Petugas</option>
-                  {PETUGAS_LIST.map(p => <option key={p} value={p}>{p}</option>)}
+                  {loadingPetugas && <option value="" disabled>Memuat...</option>}
+                  {petugasList.map(p => <option key={p} value={p}>{p}</option>)}
                 </select>
               </div>
 

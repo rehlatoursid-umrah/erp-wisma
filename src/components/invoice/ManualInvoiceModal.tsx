@@ -26,16 +26,7 @@ interface InvoiceItem {
     total: number
 }
 
-const SALES_PEOPLE = [
-    { id: 'S001', name: 'Ubaidillah Chair' },
-    { id: 'S002', name: 'Habib Arifin Makhtum' },
-    { id: 'S003', name: 'Obeid Albar' },
-    { id: 'S004', name: 'Muaz Widad' },
-    { id: 'S005', name: 'Indra Juliana Salim' },
-    { id: 'S006', name: 'Zulfan Firosi Zulfadhli' },
-    { id: 'S007', name: 'Subhan Hadi Alhabsyi' },
-    { id: 'S008', name: 'Rausan Fiqri' }
-]
+// Salespeople will be loaded dynamically
 
 const PREDEFINED_ITEMS: Record<string, { name: string, price: number }[]> = {
     'auditorium': [
@@ -117,6 +108,7 @@ export default function ManualInvoiceModal({ isOpen, onClose, onSuccess, initial
     const [isLoading, setIsLoading] = useState(false)
     const [mounted, setMounted] = useState(false)
     const [orderNumber, setOrderNumber] = useState('')
+    const [salesPeople, setSalesPeople] = useState<{ id: string, name: string }[]>([])
 
     // Form State
     const [customerName, setCustomerName] = useState('')
@@ -140,6 +132,19 @@ export default function ManualInvoiceModal({ isOpen, onClose, onSuccess, initial
 
     useEffect(() => {
         setMounted(true)
+        // Fetch staff for salespeople dropdown
+        const fetchStaff = async () => {
+            try {
+                const res = await fetch('/api/users/list')
+                if (res.ok) {
+                    const data = await res.json()
+                    setSalesPeople(data)
+                }
+            } catch (error) {
+                console.error('Error fetching sales people:', error)
+            }
+        }
+        fetchStaff()
         return () => setMounted(false)
     }, [])
 
@@ -345,7 +350,7 @@ export default function ManualInvoiceModal({ isOpen, onClose, onSuccess, initial
                                 onChange={e => setSalesperson(e.target.value)}
                             >
                                 <option value="">Select Staff</option>
-                                {SALES_PEOPLE.map(p => (
+                                {salesPeople.map(p => (
                                     <option key={p.id} value={p.name}>{p.name}</option>
                                 ))}
                             </select>

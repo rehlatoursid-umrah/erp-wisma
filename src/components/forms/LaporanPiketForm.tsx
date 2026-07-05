@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
     ChevronLeft,
     ChevronRight,
@@ -13,17 +13,7 @@ import {
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
-const PETUGAS_OPTIONS = [
-    'Ubaidillah Chair',
-    'Obeid Albar',
-    'Habib Arifin Makhtum',
-    'Muaz Widad',
-    'Indra Juliana Salim',
-    'Zulfan Firosi Zulfadhli',
-    'Subhan Hadi',
-    'Rausan Fiqri',
-    'Pengganti Sementara',
-]
+// Staff list will be fetched dynamically from API
 
 const LAMPU_OPTIONS = ['Sudah', 'Belum', 'Dimatikan orang lain']
 const KEBERSIHAN_OPTIONS = ['Sudah disapu', 'Sudah lap Meja', 'Meja sudah dirapihkan']
@@ -238,6 +228,30 @@ export default function LaporanPiketForm() {
     const [form, setForm] = useState<FormData>(initialFormData)
     const [submitted, setSubmitted] = useState(false)
     const [submitting, setSubmitting] = useState(false)
+    const [staffOptions, setStaffOptions] = useState<string[]>([])
+    const [loadingStaff, setLoadingStaff] = useState(true)
+
+    useEffect(() => {
+        const fetchStaff = async () => {
+            try {
+                const res = await fetch('/api/users/list')
+                if (res.ok) {
+                    const data = await res.json()
+                    const names = data.map((u: any) => u.name)
+                    // Optionally add a fallback/temporary option
+                    if (!names.includes('Pengganti Sementara')) {
+                        names.push('Pengganti Sementara')
+                    }
+                    setStaffOptions(names)
+                }
+            } catch (err) {
+                console.error('Failed to fetch staff:', err)
+            } finally {
+                setLoadingStaff(false)
+            }
+        }
+        fetchStaff()
+    }, [])
 
     const set = <K extends keyof FormData>(key: K, value: FormData[K]) =>
         setForm(prev => ({ ...prev, [key]: value }))
@@ -350,9 +364,10 @@ export default function LaporanPiketForm() {
 
                                     <div className="piket-field">
                                         <label className="piket-label">Nama Petugas Piket</label>
-                                        <select className="piket-input" value={form.namaPetugas} onChange={e => set('namaPetugas', e.target.value)}>
+                                        <select className="piket-input" value={form.namaPetugas} onChange={e => set('namaPetugas', e.target.value)} disabled={loadingStaff}>
                                             <option value="">— Pilih Petugas —</option>
-                                            {PETUGAS_OPTIONS.map(p => <option key={p} value={p}>{p}</option>)}
+                                            {loadingStaff && <option value="" disabled>Memuat data...</option>}
+                                            {staffOptions.map(p => <option key={p} value={p}>{p}</option>)}
                                         </select>
                                     </div>
 

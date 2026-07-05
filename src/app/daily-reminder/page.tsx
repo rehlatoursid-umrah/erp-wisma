@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Sidebar from '@/components/layout/Sidebar'
 import Header from '@/components/layout/Header'
 import {
@@ -27,16 +27,7 @@ import {
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
-const STAFF_OPTIONS = [
-    'Ubaidillah Chair',
-    'Obeid Albar',
-    'Habib Arifin Makhtum',
-    'Muaz Widad',
-    'Indra Juliana Salim',
-    'Zulfan Firosi Zulfadhli',
-    'Subhan Hadi Alhabsyi',
-    'Rausan Fiqri',
-]
+// Staff options will be fetched dynamically
 
 const KAMAR_OPTIONS = [
     '101', '102', '103', '104', '105', '106',
@@ -99,6 +90,26 @@ export default function DailyReminderPage() {
         kamarTerisi: [] as string[],
         catatan: '1. Piket kantor dimulai dari pukul 08.00 s/d 22.00\n2. ',
     })
+
+    const [staffOptions, setStaffOptions] = useState<string[]>([])
+    const [loadingStaff, setLoadingStaff] = useState(true)
+
+    useEffect(() => {
+        const fetchStaff = async () => {
+            try {
+                const res = await fetch('/api/users/list')
+                if (res.ok) {
+                    const data = await res.json()
+                    setStaffOptions(data.map((u: any) => u.name))
+                }
+            } catch (err) {
+                console.error('Failed to fetch staff:', err)
+            } finally {
+                setLoadingStaff(false)
+            }
+        }
+        fetchStaff()
+    }, [])
 
     const [sending, setSending] = useState(false)
     const [result, setResult] = useState<{ success: boolean; message: string; preview?: string } | null>(null)
@@ -180,16 +191,18 @@ export default function DailyReminderPage() {
                         <div className="piket-row">
                             <div className="piket-field">
                                 <label className="piket-label">Petugas Piket Kantor *</label>
-                                <select className="piket-input" value={form.petugasPiketKantor} onChange={e => set('petugasPiketKantor', e.target.value)} required>
+                                <select className="piket-input" value={form.petugasPiketKantor} onChange={e => set('petugasPiketKantor', e.target.value)} required disabled={loadingStaff}>
                                     <option value="">— Pilih Petugas —</option>
-                                    {STAFF_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
+                                    {loadingStaff && <option value="" disabled>Memuat...</option>}
+                                    {staffOptions.map(s => <option key={s} value={s}>{s}</option>)}
                                 </select>
                             </div>
                             <div className="piket-field">
                                 <label className="piket-label">Petugas Piket Dapur *</label>
-                                <select className="piket-input" value={form.petugasPiketDapur} onChange={e => set('petugasPiketDapur', e.target.value)} required>
+                                <select className="piket-input" value={form.petugasPiketDapur} onChange={e => set('petugasPiketDapur', e.target.value)} required disabled={loadingStaff}>
                                     <option value="">— Pilih Petugas —</option>
-                                    {STAFF_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
+                                    {loadingStaff && <option value="" disabled>Memuat...</option>}
+                                    {staffOptions.map(s => <option key={s} value={s}>{s}</option>)}
                                 </select>
                             </div>
                         </div>

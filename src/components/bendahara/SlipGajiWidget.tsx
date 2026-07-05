@@ -1,26 +1,36 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { FileText, Download, Loader2 } from 'lucide-react'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 
-const STAFF_OPTIONS = [
-    'Ubaidillah Chair',
-    'Obeid Albar',
-    'Habib Arifin Makhtum',
-    'Muaz Widad',
-    'Indra Juliana Salim',
-    'Zulfan Firosi Zulfadhli',
-    'Subhan Hadi Alhabsyi',
-    'Rausan Fiqri',
-]
+// Staff options fetched dynamically
 
 const JABATAN_OPTIONS = ['Direktur', 'Sekretaris', 'Bendahara', 'BPUPD', 'BPPG']
 const KEKELUARGAAN_OPTIONS = ['KPMJB', 'KPJ', 'KKS', 'HMMSU', 'Masmida', 'KSWA', 'KMF', 'Fosma', 'Gama Jatim'] // Added a few common ones, user mentioned KPMJB, KPJ, KKS, HMMSU
 
 export default function SlipGajiWidget() {
     const [isGenerating, setIsGenerating] = useState(false)
+    const [staffOptions, setStaffOptions] = useState<{name: string, role: string}[]>([])
+    const [loadingStaff, setLoadingStaff] = useState(true)
+
+    useEffect(() => {
+        const fetchStaff = async () => {
+            try {
+                const res = await fetch('/api/users/list')
+                if (res.ok) {
+                    const data = await res.json()
+                    setStaffOptions(data)
+                }
+            } catch (err) {
+                console.error('Failed to fetch staff:', err)
+            } finally {
+                setLoadingStaff(false)
+            }
+        }
+        fetchStaff()
+    }, [])
 
     const [form, setForm] = useState({
         periode: '',
@@ -37,7 +47,24 @@ export default function SlipGajiWidget() {
     })
 
     const set = (field: string, val: string | number) => {
-        setForm(prev => ({ ...prev, [field]: val }))
+        setForm(prev => {
+            const newForm = { ...prev, [field]: val }
+            // Auto-fill jabatan based on selected staff if possible
+            if (field === 'nama') {
+                const selectedStaff = staffOptions.find(s => s.name === val)
+                if (selectedStaff) {
+                    const r = selectedStaff.role
+                    let jabatan = ''
+                    if (r === 'direktur') jabatan = 'Direktur'
+                    else if (r === 'sekretaris') jabatan = 'Sekretaris'
+                    else if (r === 'bendahara') jabatan = 'Bendahara'
+                    else if (r === 'bpupd') jabatan = 'BPUPD'
+                    else if (r === 'bppg') jabatan = 'BPPG'
+                    if (jabatan) newForm.jabatan = jabatan
+                }
+            }
+            return newForm
+        })
     }
 
     const formatRupiah = (number: number) => {
@@ -262,9 +289,10 @@ export default function SlipGajiWidget() {
                 <div className="form-row">
                     <div className="field">
                         <label>Nama Staff</label>
-                        <select value={form.nama} onChange={e => set('nama', e.target.value)} required>
+                        <select value={form.nama} onChange={e => set('nama', e.target.value)} required disabled={loadingStaff}>
                             <option value="">— Pilih Staff —</option>
-                            {STAFF_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                            {loadingStaff && <option value="" disabled>Memuat...</option>}
+                            {staffOptions.map(opt => <option key={opt.name} value={opt.name}>{opt.name}</option>)}
                         </select>
                     </div>
                     <div className="field">

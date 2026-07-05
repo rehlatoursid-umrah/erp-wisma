@@ -25,10 +25,34 @@ export default function BPPGPortal() {
     dueDate: new Date().toISOString().split('T')[0],
   })
 
-  const STAFF = [
-    { name: 'Subhan Hadi Alhabsyi', initials: 'SH', color: '#3b82f6' },
-    { name: 'Rausan Fiqri', initials: 'RF', color: '#8b5cf6' },
-  ]
+  const [STAFF, setSTAFF] = useState<{ name: string, initials: string, color: string }[]>([])
+  const [loadingStaff, setLoadingStaff] = useState(true)
+
+  useEffect(() => {
+    const fetchStaff = async () => {
+      try {
+        const res = await fetch('/api/users/list')
+        if (res.ok) {
+          const data = await res.json()
+          const staffWithColors = data.map((u: any, i: number) => {
+            const initials = u.name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()
+            const colors = ['#3b82f6', '#8b5cf6', '#ef4444', '#f59e0b', '#10b981', '#ec4899', '#06b6d4', '#84cc16']
+            return {
+              name: u.name,
+              initials,
+              color: colors[i % colors.length]
+            }
+          })
+          setSTAFF(staffWithColors)
+        }
+      } catch (err) {
+        console.error(err)
+      } finally {
+        setLoadingStaff(false)
+      }
+    }
+    fetchStaff()
+  }, [])
 
   // --- INVENTARIS STATE ---
   const [inventoryList, setInventoryList] = useState<any[]>([])
@@ -445,8 +469,9 @@ export default function BPPGPortal() {
                                 <option value="normal">🟡 Normal</option>
                                 <option value="low">🟢 Low</option>
                               </select>
-                              <select className="trello-select" value={taskForm.assigneeName} onChange={e => setTaskForm(f => ({ ...f, assigneeName: e.target.value }))}>
+                              <select className="trello-select" value={taskForm.assigneeName} onChange={e => setTaskForm(f => ({ ...f, assigneeName: e.target.value }))} disabled={loadingStaff}>
                                 <option value="">— Assignee —</option>
+                                {loadingStaff && <option value="" disabled>Memuat...</option>}
                                 {STAFF.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
                               </select>
                             </div>
