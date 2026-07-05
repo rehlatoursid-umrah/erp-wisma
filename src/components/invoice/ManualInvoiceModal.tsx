@@ -167,7 +167,7 @@ export default function ManualInvoiceModal({ isOpen, onClose, onSuccess, initial
                     } catch (e) { /* ignore invalid dates */ }
                 }
                 setInvoiceDate(parsedDate);
-                setSalesperson(initialData.salesperson || '')
+                setSalesperson(initialData.salesPersonName || initialData.salesperson || '')
                 setBookingType(initialData.bookingType || 'manual')
                 setCurrency(initialData.currency || 'EGP')
 

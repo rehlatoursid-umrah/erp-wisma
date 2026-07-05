@@ -184,22 +184,30 @@ export async function PATCH(req: Request) {
             data: {
                 paymentStatus: status,
                 paymentMethod: paymentMethod || currentInvoice.paymentMethod
-            }
+            },
+            overrideAccess: true
         })
 
         // If newly marked as PAID (and wasn't before)
         if (status === 'paid' && currentInvoice.paymentStatus !== 'paid') {
+            let safeCategory = 'other';
+            const validCategories = ['hotel', 'auditorium', 'visa_arrival', 'rental'];
+            if (validCategories.includes(updatedInvoice.bookingType)) {
+                safeCategory = updatedInvoice.bookingType;
+            }
+
             // Create Cashflow
             await payload.create({
                 collection: 'cashflow',
                 data: {
                     type: 'in',
-                    category: updatedInvoice.bookingType === 'manual' ? 'other' : updatedInvoice.bookingType as any,
+                    category: safeCategory as any,
                     amount: updatedInvoice.totalAmount,
                     currency: updatedInvoice.currency as any,
                     transactionDate: new Date().toISOString(),
                     description: `Invoice #${updatedInvoice.invoiceNo} - ${updatedInvoice.customerName}`,
-                }
+                },
+                overrideAccess: true
             })
 
             // Update Related Booking
