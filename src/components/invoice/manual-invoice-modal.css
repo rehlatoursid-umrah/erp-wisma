@@ -1,16 +1,16 @@
 /* 
  * Premium UI/UX Pro Max styling for Manual Invoice Modal 
- * Focuses on clean whitespace, subtle shadows, crisp borders, and modern typography
+ * Adapted to Wisma Nusantara ERP Color Palette (Brown/Gold/Warm Neutrals)
  */
 
  .manual-invoice-modal {
-    background: #ffffff;
+    background: #FFFFFF;
     width: 95%;
     max-width: 850px;
     max-height: 90vh;
     overflow-y: auto;
     border-radius: 20px !important;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
+    box-shadow: 0 25px 50px -12px rgba(26, 22, 18, 0.3), 0 0 0 1px rgba(26, 22, 18, 0.05) !important;
     display: flex;
     flex-direction: column;
     border: none !important;
@@ -23,21 +23,21 @@
 }
 .manual-invoice-modal::-webkit-scrollbar-track,
 .modal-body::-webkit-scrollbar-track {
-    background: #f1f5f9;
+    background: #FEFCF9;
 }
 .manual-invoice-modal::-webkit-scrollbar-thumb,
 .modal-body::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: #D2691E;
     border-radius: 10px;
 }
 
 .modal-header {
     padding: 24px 32px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #E5DCD0;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #ffffff;
+    background: #FFFFFF;
     border-radius: 20px 20px 0 0;
     position: sticky;
     top: 0;
@@ -51,19 +51,19 @@
 }
 
 .order-number {
-    background: #f1f5f9;
+    background: #F5F0E8;
     padding: 6px 12px;
     border-radius: 8px;
     font-size: 0.85rem;
     font-weight: 700;
     letter-spacing: 0.5px;
-    color: #334155;
-    border: 1px solid #e2e8f0;
+    color: #5C5347;
+    border: 1px solid #E5DCD0;
 }
 
 .close-btn {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: #FEFCF9;
+    border: 1px solid #E5DCD0;
     border-radius: 50%;
     width: 36px;
     height: 36px;
@@ -72,12 +72,12 @@
     justify-content: center;
     font-size: 1.2rem;
     cursor: pointer;
-    color: #64748b;
+    color: #8B8378;
     transition: all 0.2s ease;
 }
 .close-btn:hover {
-    background: #f1f5f9;
-    color: #0f172a;
+    background: #F5F0E8;
+    color: #1A1612;
     transform: scale(1.05);
 }
 
@@ -101,32 +101,32 @@
     display: block;
     font-size: 0.85rem;
     font-weight: 600;
-    color: #475569;
+    color: #5C5347;
     margin-bottom: 8px;
 }
 
 .form-input, .table-input, .form-textarea, .tiny-input, .tiny-select {
     width: 100%;
     padding: 10px 14px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #D5C9B8;
     border-radius: 8px;
     font-size: 0.95rem;
-    color: #1e293b;
-    background: #f8fafc;
+    color: #1A1612;
+    background: #FEFCF9;
     transition: all 0.2s ease;
 }
 
 .form-input:focus, .table-input:focus, .form-textarea:focus, .tiny-input:focus, .tiny-select:focus {
     outline: none;
-    background: #ffffff;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    background: #FFFFFF;
+    border-color: #8B4513;
+    box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.15);
 }
 
 /* Select inputs custom appearance */
 select.form-input, select.tiny-select {
     appearance: none;
-    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%238B8378%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
     background-repeat: no-repeat;
     background-position: right 14px top 50%;
     background-size: 10px auto;
@@ -138,12 +138,12 @@ select.tiny-select {
 
 /* Items Table */
 .items-section {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: #FFFFFF;
+    border: 1px solid #E5DCD0;
     border-radius: 12px;
     padding: 4px;
     margin-bottom: 24px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    box-shadow: 0 2px 4px rgba(26, 22, 18, 0.02);
 }
 
 .items-table {
@@ -154,13 +154,13 @@ select.tiny-select {
 .items-table th {
     text-align: left;
     padding: 12px 16px;
-    background: #f8fafc;
+    background: #FEFCF9;
     font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: #64748b;
-    border-bottom: 2px solid #e2e8f0;
+    color: #8B8378;
+    border-bottom: 2px solid #E5DCD0;
 }
 
 .items-table th:first-child { border-radius: 8px 0 0 0; }
@@ -168,7 +168,7 @@ select.tiny-select {
 
 .items-table td {
     padding: 12px 16px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #F5F0E8;
     vertical-align: middle;
 }
 .items-table tr:last-child td { border-bottom: none; }
@@ -181,9 +181,9 @@ select.tiny-select {
     position: absolute;
     top: 100%; left: 0; right: 0;
     background: white;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #E5DCD0;
     border-radius: 8px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    box-shadow: 0 10px 25px rgba(26, 22, 18, 0.1);
     max-height: 250px;
     overflow-y: auto;
     z-index: 50;
@@ -195,29 +195,29 @@ select.tiny-select {
     justify-content: space-between;
     padding: 10px 16px;
     cursor: pointer;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #F5F0E8;
     font-size: 0.9rem;
     transition: background 0.15s;
 }
 .dropdown-item:last-child { border-bottom: none; }
-.dropdown-item:hover { background: #f8fafc; }
-.dropdown-name { color: #0f172a; font-weight: 500; }
-.dropdown-price { color: #3b82f6; font-weight: 600; }
+.dropdown-item:hover { background: #FEFCF9; }
+.dropdown-name { color: #1A1612; font-weight: 500; }
+.dropdown-price { color: #8B4513; font-weight: 600; }
 
 .amount-display {
     padding: 8px 12px;
-    background: #f8fafc;
+    background: #FEFCF9;
     text-align: right;
     border-radius: 6px;
     font-weight: 600;
-    color: #1e293b;
+    color: #1A1612;
     border: 1px solid transparent;
 }
 
 .delete-row-btn {
-    color: #ef4444;
-    background: #fef2f2;
-    border: 1px solid #fee2e2;
+    color: #EF4444;
+    background: #FEE2E2;
+    border: 1px solid #FEE2E2;
     width: 32px;
     height: 32px;
     border-radius: 6px;
@@ -229,14 +229,14 @@ select.tiny-select {
     transition: all 0.2s ease;
 }
 .delete-row-btn:hover {
-    background: #ef4444;
+    background: #EF4444;
     color: white;
 }
 
 .add-item-btn {
-    background: #ffffff;
-    color: #3b82f6;
-    border: 2px dashed #bfdbfe;
+    background: #FFFFFF;
+    color: #8B4513;
+    border: 2px dashed #D2691E;
     width: 100%;
     padding: 12px;
     border-radius: 8px;
@@ -250,8 +250,8 @@ select.tiny-select {
     gap: 8px;
 }
 .add-item-btn:hover {
-    background: #eff6ff;
-    border-color: #3b82f6;
+    background: #FEFCF9;
+    border-color: #8B4513;
 }
 
 /* Footer Section */
@@ -260,10 +260,10 @@ select.tiny-select {
     grid-template-columns: 2fr 1.2fr;
     gap: 40px;
     margin-top: 32px;
-    background: #f8fafc;
+    background: #FEFCF9;
     padding: 24px;
     border-radius: 12px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #E5DCD0;
 }
 
 .form-textarea {
@@ -282,7 +282,7 @@ select.tiny-select {
     align-items: center;
     margin-bottom: 16px;
     font-size: 0.95rem;
-    color: #475569;
+    color: #5C5347;
     font-weight: 500;
 }
 
@@ -297,8 +297,8 @@ select.tiny-select {
 .grand-total {
     font-size: 1.5rem;
     font-weight: 800;
-    color: #0f172a;
-    border-top: 2px dashed #cbd5e1;
+    color: #1A1612;
+    border-top: 2px dashed #D5C9B8;
     padding-top: 16px;
     margin-top: 8px;
 }
@@ -307,7 +307,7 @@ select.tiny-select {
 .final-actions {
     margin-top: 32px;
     padding-top: 24px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid #E5DCD0;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -318,19 +318,19 @@ select.tiny-select {
     align-items: center;
     gap: 12px;
     font-weight: 600;
-    color: #1e293b;
+    color: #1A1612;
     cursor: pointer;
     padding: 8px 12px;
     border-radius: 8px;
     transition: background 0.2s;
 }
 .checkbox-label:hover {
-    background: #f1f5f9;
+    background: #FEFCF9;
 }
 .checkbox-label input {
     width: 20px;
     height: 20px;
-    accent-color: #2563eb;
+    accent-color: #8B4513;
     cursor: pointer;
 }
 
@@ -338,13 +338,13 @@ select.tiny-select {
     margin-left: 12px;
     padding: 8px 30px 8px 12px;
     border-radius: 8px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #D5C9B8;
     font-size: 0.9rem;
     font-weight: 600;
     background: white;
-    color: #1e293b;
+    color: #1A1612;
     appearance: none;
-    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%238B8378%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
     background-repeat: no-repeat;
     background-position: right 10px top 50%;
     background-size: 10px auto;
@@ -369,27 +369,27 @@ select.tiny-select {
 }
 
 .preview {
-    background: #ffffff;
-    color: #475569;
-    border: 1px solid #cbd5e1;
+    background: #FFFFFF;
+    color: #5C5347;
+    border: 1px solid #D5C9B8;
 }
 .preview:hover {
-    background: #f1f5f9;
-    color: #0f172a;
-    border-color: #94a3b8;
+    background: #FEFCF9;
+    color: #1A1612;
+    border-color: #8B8378;
 }
 
 .save {
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    background: linear-gradient(135deg, #8B4513, #5D2E0D);
     color: white;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 4px 12px rgba(139, 69, 19, 0.3);
 }
 .save:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+    box-shadow: 0 6px 16px rgba(139, 69, 19, 0.4);
 }
 .save:disabled {
-    background: #cbd5e1;
+    background: #D5C9B8;
     box-shadow: none;
     cursor: not-allowed;
     transform: none;
@@ -429,7 +429,7 @@ select.tiny-select {
         box-shadow: none !important;
     }
     .items-table th {
-        background-color: #f1f5f9 !important;
+        background-color: #FEFCF9 !important;
         -webkit-print-color-adjust: exact;
     }
 }
@@ -475,8 +475,8 @@ select.tiny-select {
         align-items: stretch;
         padding: 16px;
         padding-bottom: max(16px, env(safe-area-inset-bottom));
-        box-shadow: 0 -10px 25px rgba(0,0,0,0.1);
-        border-top: 1px solid #e2e8f0;
+        box-shadow: 0 -10px 25px rgba(26, 22, 18, 0.1);
+        border-top: 1px solid #E5DCD0;
         margin-top: 0;
         gap: 16px;
         z-index: 1000;
@@ -501,11 +501,11 @@ select.tiny-select {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 12px;
-        background: #ffffff;
+        background: #FFFFFF;
         padding: 16px;
         border-radius: 12px;
         margin-bottom: 16px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #D5C9B8;
         position: relative;
     }
     .items-table td { padding: 0; border: none; }
@@ -514,13 +514,13 @@ select.tiny-select {
     .items-table td:nth-child(3) { grid-column: 2; }
     .items-table td:nth-child(4) { grid-column: 1 / -1; }
     
-    .items-table td:nth-child(2)::before { content: "Qty"; display: block; font-size: 0.75rem; color: #64748b; margin-bottom: 6px; font-weight: 600; }
-    .items-table td:nth-child(3)::before { content: "Price"; display: block; font-size: 0.75rem; color: #64748b; margin-bottom: 6px; font-weight: 600; }
-    .items-table td:nth-child(4)::before { content: "Total Amount"; display: block; font-size: 0.75rem; color: #64748b; margin-bottom: 6px; font-weight: 600; }
+    .items-table td:nth-child(2)::before { content: "Qty"; display: block; font-size: 0.75rem; color: #5C5347; margin-bottom: 6px; font-weight: 600; }
+    .items-table td:nth-child(3)::before { content: "Price"; display: block; font-size: 0.75rem; color: #5C5347; margin-bottom: 6px; font-weight: 600; }
+    .items-table td:nth-child(4)::before { content: "Total Amount"; display: block; font-size: 0.75rem; color: #5C5347; margin-bottom: 6px; font-weight: 600; }
     
     .amount-display {
-        background: #eff6ff;
-        color: #1d4ed8;
+        background: #FEFCF9;
+        color: #5D2E0D;
         font-size: 1.1rem;
     }
     
@@ -528,8 +528,8 @@ select.tiny-select {
         position: absolute;
         top: -12px;
         right: -12px;
-        background: #ffffff;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        border: 1px solid #fee2e2;
+        background: #FFFFFF;
+        box-shadow: 0 4px 10px rgba(26, 22, 18, 0.1);
+        border: 1px solid #FEE2E2;
     }
 }
