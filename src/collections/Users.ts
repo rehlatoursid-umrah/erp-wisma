@@ -1,4 +1,25 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Access } from 'payload'
+
+// ── Access Control Helpers ──
+
+/** Anyone who is logged in can read */
+const isAuthenticated: Access = ({ req: { user } }) => {
+    return Boolean(user)
+}
+
+/** Only sekretaris can create/delete users */
+const isSekretaris: Access = ({ req: { user } }) => {
+    if (!user) return false
+    return (user as any).role === 'sekretaris'
+}
+
+/** Users can update their own data; sekretaris can update anyone */
+const isSelfOrSekretaris: Access = ({ req: { user } }) => {
+    if (!user) return false
+    if ((user as any).role === 'sekretaris') return true
+    // Return a query filter that only matches the logged-in user's own doc
+    return { id: { equals: user.id } }
+}
 
 export const Users: CollectionConfig = {
     slug: 'users',
@@ -7,6 +28,12 @@ export const Users: CollectionConfig = {
         group: 'System',
     },
     auth: true,
+    access: {
+        read: isAuthenticated,
+        create: isSekretaris,
+        update: isSelfOrSekretaris,
+        delete: isSekretaris,
+    },
     fields: [
         {
             name: 'name',

@@ -22,7 +22,8 @@ import {
     KanbanSquare,
     BookOpen,
     ChefHat,
-    Package
+    Package,
+    Users
 } from 'lucide-react'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
@@ -79,6 +80,7 @@ const navItems: NavSection[] = [
         items: [
             { href: '/dashboard/proker-rapat', icon: KanbanSquare, label: 'Rapat Proker', roles: ['all'] },
             { href: '/dashboard/inventaris', icon: Package, label: 'Inventaris Aset', roles: ['all'] },
+            { href: '/dashboard/staff', icon: Users, label: 'Kelola Staff', roles: ['sekretaris'] },
         ]
     },
 ]
@@ -95,7 +97,19 @@ function getFilteredNavItems(role?: string): NavSection[] {
 
     // If there is no role (unlikely after loading) or it's a role not in RESTRICTED_ROLES, show everything
     const allowedPaths = RESTRICTED_ROLES[role]
-    if (!allowedPaths) return navItems
+    if (!allowedPaths) {
+        // For non-restricted roles, filter items that are restricted to specific roles
+        return navItems
+            .map(section => ({
+                ...section,
+                items: section.items.filter(item => {
+                    if (!item.roles) return true
+                    if (item.roles.includes('all')) return true
+                    return item.roles.includes(role)
+                }),
+            }))
+            .filter(section => section.items.length > 0)
+    }
 
     // For restricted roles, only show items whose href is in the allowedPaths
     return navItems
