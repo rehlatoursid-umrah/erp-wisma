@@ -436,29 +436,32 @@ export default function StaffManagementPage() {
                                 </div>
 
                                 <form onSubmit={handleEditRole} className="staff-modal-form">
-                                    <div className="staff-form-group">
-                                        <label>Role Baru</label>
-                                        <div className="staff-input-icon-wrapper">
-                                            <Shield className="staff-input-icon" size={18} />
-                                            <select
-                                                value={editRoleValue}
-                                                onChange={e => setEditRoleValue(e.target.value)}
-                                                disabled={editLoading}
-                                                className="staff-input-field"
-                                            >
-                                                {ROLE_OPTIONS.map(opt => (
-                                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                                ))}
-                                            </select>
-                                        </div>
+                                    <div className="staff-field">
+                                        <label className="staff-field-label">
+                                            <Shield size={13} /> Role Baru
+                                        </label>
+                                        <select
+                                            className="staff-field-input staff-field-select"
+                                            value={editRoleValue}
+                                            onChange={e => setEditRoleValue(e.target.value)}
+                                            disabled={editLoading}
+                                        >
+                                            {ROLE_OPTIONS.map(opt => (
+                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                            ))}
+                                        </select>
                                     </div>
 
-                                    {editError && <div className="staff-modal-error">{editError}</div>}
+                                    {editError && (
+                                        <div className="staff-form-error">
+                                            <AlertTriangle size={14} /> {editError}
+                                        </div>
+                                    )}
 
-                                    <div className="staff-modal-actions">
+                                    <div className="staff-delete-actions" style={{ marginTop: '24px' }}>
                                         <button
                                             type="button"
-                                            className="staff-btn-cancel"
+                                            className="staff-cancel-btn"
                                             onClick={() => setEditTarget(null)}
                                             disabled={editLoading}
                                         >
@@ -466,8 +469,8 @@ export default function StaffManagementPage() {
                                         </button>
                                         <button
                                             type="submit"
-                                            className="staff-btn-submit"
-                                            style={{ backgroundColor: '#f59e0b' }}
+                                            className="staff-submit-btn"
+                                            style={{ backgroundColor: '#f59e0b', margin: 0, height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                                             disabled={editLoading}
                                         >
                                             {editLoading ? (
