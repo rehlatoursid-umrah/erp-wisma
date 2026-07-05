@@ -31,7 +31,7 @@ export default function BPPGPortal() {
   useEffect(() => {
     const fetchStaff = async () => {
       try {
-        const res = await fetch('/api/users/list')
+        const res = await fetch('/api/users/list?role=bppg')
         if (res.ok) {
           const data = await res.json()
           const staffWithColors = data.map((u: any, i: number) => {

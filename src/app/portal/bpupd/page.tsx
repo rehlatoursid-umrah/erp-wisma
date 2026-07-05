@@ -85,11 +85,34 @@ export default function BPUPDPortal() {
     dueDate: new Date().toISOString().split('T')[0],
   })
 
-  const STAFF = [
-    { name: 'Widad Arsyad', initials: 'WA', color: '#3b82f6' },
-    { name: 'Indra Juliana Salim', initials: 'IJ', color: '#8b5cf6' },
-    { name: 'Zulfan Firosi Zulfadhli', initials: 'ZF', color: '#10b981' },
-  ]
+  const [STAFF, setSTAFF] = useState<{ name: string, initials: string, color: string }[]>([])
+  const [loadingStaff, setLoadingStaff] = useState(true)
+
+  useEffect(() => {
+    const fetchStaff = async () => {
+      try {
+        const res = await fetch('/api/users/list?role=bpupd')
+        if (res.ok) {
+          const data = await res.json()
+          const staffWithColors = data.map((u: any, i: number) => {
+            const initials = u.name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()
+            const colors = ['#3b82f6', '#8b5cf6', '#10b981', '#ef4444', '#f59e0b', '#ec4899', '#06b6d4', '#84cc16']
+            return {
+              name: u.name,
+              initials,
+              color: colors[i % colors.length]
+            }
+          })
+          setSTAFF(staffWithColors)
+        }
+      } catch (err) {
+        console.error(err)
+      } finally {
+        setLoadingStaff(false)
+      }
+    }
+    fetchStaff()
+  }, [])
 
   // Income Form State
   const [incomeForm, setIncomeForm] = useState({
