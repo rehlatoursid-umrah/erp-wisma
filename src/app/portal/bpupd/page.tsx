@@ -23,7 +23,16 @@ type Transaction = {
   proofImage?: any
   relatedBooking?: any // Populated booking object (Hotel or Auditorium)
   customerName?: string
-  items?: { itemName: string; quantity: number }[]
+  items?: { itemName: string; quantity: number; priceUnit?: number; subtotal?: number }[]
+  // Invoice-only fields (kept for generating the Paid Invoice PDF)
+  invoiceNo?: string
+  customerWA?: string
+  paymentStatus?: string
+  paymentMethod?: string
+  subtotalAmount?: number
+  discount?: number
+  invoiceDate?: string
+  salesPersonName?: string
 }
 
 type InventoryItem = {
@@ -143,6 +152,9 @@ export default function BPUPDPortal() {
   // Report State
   const [reportYear, setReportYear] = useState(new Date().getFullYear())
   const [openMonth, setOpenMonth] = useState<number | null>(null)
+
+  // Invoice download state (Riwayat Transaksi)
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<string | number | null>(null)
 
   // Monthly Cashflow State
   const TODAY = new Date()
@@ -343,6 +355,235 @@ export default function BPUPDPortal() {
     doc.save(`Laporan_${category}_${monthName}_${reportYear}.pdf`)
   }
 
+  // Load an image as base64 so jsPDF can embed it
+  const getBase64ImageFromURL = (url: string): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const img = new Image()
+      img.crossOrigin = 'Anonymous'
+      img.onload = () => {
+        const canvas = document.createElement('canvas')
+        canvas.width = img.width
+        canvas.height = img.height
+        const ctx = canvas.getContext('2d')
+        if (!ctx) return reject(new Error('Canvas context not available'))
+        ctx.drawImage(img, 0, 0)
+        resolve(canvas.toDataURL('image/png'))
+      }
+      img.onerror = err => reject(err)
+      img.src = url
+    })
+
+  // Unduh Invoice (PAID) untuk satu transaksi di Riwayat Transaksi
+  const downloadPaidInvoice = async (t: Transaction) => {
+    setDownloadingInvoiceId(t.id)
+    try {
+      const doc = new jsPDF()
+      const PAGE_W = 210
+      const M = 14
+      const currency = t.currency || 'EGP'
+      const money = (val: number) => `${(val || 0).toLocaleString('en-US')} ${currency}`
+      const invoiceNo = t.invoiceNo || t.description?.split(' - ')[0]?.trim() || '-'
+      const isPaid = (t.paymentStatus || 'paid') === 'paid'
+
+      const catLabel: Record<string, string> = {
+        hotel: 'HOTEL',
+        auditorium: 'AUDITORIUM',
+        visa_arrival: 'VISA',
+        rental: 'RENTAL',
+        cancellation: 'PEMBATALAN',
+        manual: 'MANUAL',
+      }
+
+      // --- Header (Kop Surat) ---
+      let logoDataUrl: string | null = null
+      try {
+        logoDataUrl = await getBase64ImageFromURL('/media/sticky-header.png')
+      } catch (err) {
+        console.warn('Logo tidak dapat dimuat untuk PDF', err)
+      }
+      if (logoDataUrl) doc.addImage(logoDataUrl, 'PNG', M, 12, 22, 22)
+
+      const infoX = logoDataUrl ? M + 27 : M
+      doc.setFontSize(13)
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(15, 23, 42)
+      doc.text('Operational System', infoX, 18)
+      doc.text('Wisma Nusantara Cairo', infoX, 24)
+      doc.setFontSize(8)
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(71, 85, 105)
+      doc.text('Indonesian Hostel in Cairo - Cairo, Egypt', infoX, 29)
+      doc.text('WhatsApp +62 851-8991-6769 | Phone 01554646871', infoX, 33.5)
+      doc.text('admin@wismanusantaracairo.com', infoX, 38)
+
+      // --- Judul & Status ---
+      doc.setFontSize(24)
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(15, 23, 42)
+      doc.text('INVOICE', PAGE_W - M, 20, { align: 'right' })
+      doc.setFontSize(9)
+      doc.setFont('courier', 'normal')
+      doc.setTextColor(100, 116, 139)
+      doc.text(invoiceNo, PAGE_W - M, 26, { align: 'right' })
+
+      const badgeText = isPaid ? 'PAID / LUNAS' : String(t.paymentStatus || '').toUpperCase()
+      const badgeColor: [number, number, number] = isPaid ? [22, 163, 74] : [234, 179, 8]
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(9)
+      const badgeW = doc.getTextWidth(badgeText) + 8
+      const badgeX = PAGE_W - M - badgeW
+      doc.setDrawColor(badgeColor[0], badgeColor[1], badgeColor[2])
+      doc.setLineWidth(0.6)
+      doc.roundedRect(badgeX, 29, badgeW, 7, 1.2, 1.2, 'S')
+      doc.setTextColor(badgeColor[0], badgeColor[1], badgeColor[2])
+      doc.text(badgeText, badgeX + badgeW / 2, 33.8, { align: 'center' })
+
+      doc.setDrawColor(15, 23, 42)
+      doc.setLineWidth(0.8)
+      doc.line(M, 43, PAGE_W - M, 43)
+
+      // --- Ditagihkan Kepada ---
+      doc.setFontSize(8)
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(148, 163, 184)
+      doc.text('DITAGIHKAN KEPADA', M, 51)
+      doc.setFontSize(11)
+      doc.setTextColor(15, 23, 42)
+      doc.text(t.customerName || '-', M, 57)
+      doc.setFontSize(9)
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(30, 41, 59)
+      let billY = 62
+      if (t.customerWA && t.customerWA !== '-') {
+        doc.text(`WhatsApp: ${t.customerWA}`, M, billY)
+        billY += 5
+      }
+      doc.text(`Tipe: ${catLabel[t.category] || (t.category || '-').toUpperCase()}`, M, billY)
+
+      // --- Info Invoice ---
+      doc.setFontSize(8)
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(148, 163, 184)
+      doc.text('INFO INVOICE', PAGE_W - M, 51, { align: 'right' })
+      doc.setFontSize(9)
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(15, 23, 42)
+      const invDate = new Date(t.invoiceDate || t.date)
+      const dateStr = isNaN(invDate.getTime())
+        ? t.date
+        : invDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+      doc.text(`Tanggal Invoice: ${dateStr}`, PAGE_W - M, 57, { align: 'right' })
+      if (t.salesPersonName) {
+        doc.text(`Sales Person: ${t.salesPersonName}`, PAGE_W - M, 62, { align: 'right' })
+      }
+
+      // --- Rincian Item ---
+      const rows = (t.items && t.items.length > 0)
+        ? t.items.map(it => [
+          it.itemName || '-',
+          String(it.quantity ?? 1),
+          money(it.priceUnit ?? 0),
+          money(it.subtotal ?? (it.quantity || 1) * (it.priceUnit || 0)),
+        ])
+        : [[
+          t.description || catLabel[t.category] || 'Layanan',
+          '1',
+          money(t.amount),
+          money(t.amount),
+        ]]
+
+      autoTable(doc as any, {
+        head: [['Deskripsi', 'Qty', 'Harga', 'Total']],
+        body: rows,
+        startY: 74,
+        theme: 'grid',
+        headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold', fontSize: 9 },
+        styles: { fontSize: 9, cellPadding: 3, textColor: [15, 23, 42] },
+        columnStyles: {
+          1: { cellWidth: 18, halign: 'center' },
+          2: { cellWidth: 35, halign: 'right' },
+          3: { cellWidth: 35, halign: 'right', fontStyle: 'bold' },
+        },
+        margin: { left: M, right: M },
+      })
+
+      let y = ((doc as any).lastAutoTable?.finalY || 74) + 10
+
+      // --- Total ---
+      const subtotal = t.subtotalAmount ?? t.amount
+      const discount = t.discount || 0
+      const boxW = 80
+      const boxX = PAGE_W - M - boxW
+
+      doc.setFontSize(9)
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(100, 116, 139)
+      doc.text('Subtotal', boxX + 4, y)
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(15, 23, 42)
+      doc.text(money(subtotal), PAGE_W - M - 4, y, { align: 'right' })
+      y += 6
+
+      if (discount > 0) {
+        doc.setFont('helvetica', 'normal')
+        doc.setTextColor(100, 116, 139)
+        doc.text('Diskon', boxX + 4, y)
+        doc.setFont('helvetica', 'bold')
+        doc.setTextColor(220, 38, 38)
+        doc.text(`-${money(discount)}`, PAGE_W - M - 4, y, { align: 'right' })
+        y += 6
+      }
+
+      doc.setFillColor(15, 23, 42)
+      doc.rect(boxX, y - 1, boxW, 11, 'F')
+      doc.setTextColor(255, 255, 255)
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(10)
+      doc.text('Total', boxX + 4, y + 6)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(11)
+      doc.text(money(t.amount), PAGE_W - M - 4, y + 6, { align: 'right' })
+      y += 20
+
+      // --- Informasi Pembayaran ---
+      doc.setFillColor(248, 250, 252)
+      doc.rect(M, y, PAGE_W - M * 2, 24, 'F')
+      doc.setFillColor(15, 23, 42)
+      doc.rect(M, y, 1.5, 24, 'F')
+      doc.setTextColor(15, 23, 42)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(10)
+      doc.text('Informasi Pembayaran', M + 6, y + 8)
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(9)
+      doc.setTextColor(71, 85, 105)
+      const payText = isPaid
+        ? `Pembayaran telah LUNAS secara ${(t.paymentMethod || 'cash').toUpperCase()} kepada resepsionis Wisma Nusantara Cairo.`
+        : 'Pembayaran HANYA dapat dilakukan secara CASH (TUNAI) kepada resepsionis atau Transfer resmi Wisma Nusantara Cairo.'
+      doc.text(doc.splitTextToSize(payText, PAGE_W - M * 2 - 12), M + 6, y + 15)
+      y += 32
+
+      // --- Footer ---
+      const footerY = y > 265 ? y + 6 : 272
+      doc.setDrawColor(226, 232, 240)
+      doc.setLineWidth(0.4)
+      doc.line(M, footerY, PAGE_W - M, footerY)
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(8)
+      doc.setTextColor(100, 116, 139)
+      doc.text('Terima kasih telah menggunakan layanan Wisma Nusantara Cairo', PAGE_W / 2, footerY + 6, { align: 'center' })
+      doc.text(`Invoice digenerate pada ${new Date().toLocaleString('id-ID')}`, PAGE_W / 2, footerY + 11, { align: 'center' })
+
+      const safeCustomer = (t.customerName || 'Customer').replace(/[^a-zA-Z0-9]+/g, '_')
+      doc.save(`Invoice_${invoiceNo}_${safeCustomer}.pdf`)
+    } catch (err) {
+      console.error('Gagal membuat invoice PDF', err)
+      alert('Gagal membuat invoice PDF. Silakan coba lagi.')
+    } finally {
+      setDownloadingInvoiceId(null)
+    }
+  }
+
   // Initial Fetch
   useEffect(() => {
     // Fetch Finance Data for current month
@@ -451,7 +692,15 @@ export default function BPUPDPortal() {
           proofImage: null,
           relatedBooking: inv.relatedBooking,
           customerName: inv.customerName,
-          items: inv.items
+          items: inv.items,
+          invoiceNo: inv.invoiceNo,
+          customerWA: inv.customerWA,
+          paymentStatus: inv.paymentStatus,
+          paymentMethod: inv.paymentMethod,
+          subtotalAmount: inv.subtotal,
+          discount: inv.discount,
+          invoiceDate: inv.invoiceDate,
+          salesPersonName: inv.salesPersonName || (inv.officer && typeof inv.officer === 'object' ? inv.officer.name : '')
         }))
         setInvoices(mappedInvoices)
       }
@@ -1593,6 +1842,15 @@ export default function BPUPDPortal() {
                       </div>
                       <div className="item-footer">
                         <span className="item-badge-income">Auto-Verified</span>
+                        <button
+                          className="invoice-dl-btn"
+                          onClick={() => downloadPaidInvoice(t)}
+                          disabled={downloadingInvoiceId === t.id}
+                          title={`Unduh Invoice Lunas — ${t.invoiceNo || t.description}`}
+                        >
+                          <Download size={13} />
+                          {downloadingInvoiceId === t.id ? 'Menyiapkan…' : 'Invoice PAID'}
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -2155,6 +2413,18 @@ export default function BPUPDPortal() {
         .item-badge-income { font-size: 0.65rem; font-weight: 800; color: #854d0e; background: var(--color-warning-light); padding: 3px 10px; border-radius: var(--radius-full); }
         .item-badge-expense { font-size: 0.65rem; font-weight: 800; color: #374151; background: #e5e7eb; padding: 3px 10px; border-radius: var(--radius-full); }
         .proof-link { display: flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; font-weight: 700; color: var(--color-primary); text-decoration: none; }
+
+        /* Unduh Invoice PAID per transaksi */
+        .invoice-dl-btn {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            padding: 0.35rem 0.75rem; border-radius: var(--radius-md);
+            border: 1.5px solid var(--color-primary); background: var(--color-bg-card);
+            color: var(--color-primary); font-size: 0.7rem; font-weight: 800;
+            cursor: pointer; transition: all var(--transition-fast); flex-shrink: 0;
+        }
+        .invoice-dl-btn:hover { background: var(--color-primary); color: #fff; }
+        .invoice-dl-btn:active { transform: scale(0.95); }
+        .invoice-dl-btn:disabled { opacity: 0.6; cursor: wait; }
 
         /* Delete Button */
         .delete-btn {
