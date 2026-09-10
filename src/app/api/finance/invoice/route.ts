@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { normalizeCurrency } from '@/lib/currency'
 
 // POST: Create Invoice
 export async function POST(req: Request) {
@@ -34,6 +35,9 @@ export async function POST(req: Request) {
         // Ensure bookingType has a value
         const safeBookingType = bookingType || 'manual';
 
+        // Guard the select field: an unknown code would fail collection validation
+        const safeCurrency = normalizeCurrency(currency);
+
         const invoiceData = {
             customerName: body.customerName,
             customerWA: body.customerWA,
@@ -46,7 +50,7 @@ export async function POST(req: Request) {
             notes: body.notes,
 
             // Financials
-            currency: body.currency || 'EGP',
+            currency: safeCurrency,
             totalAmount: body.totalAmount,
             subtotal: body.subtotal,
             discount: body.discount,
@@ -135,7 +139,7 @@ export async function POST(req: Request) {
                         type: 'in',
                         category: safeBookingType === 'manual' ? 'other' : safeBookingType, // hotel, auditorium, visa_arrival, rental
                         amount: totalAmount,
-                        currency: currency || 'EGP',
+                        currency: safeCurrency,
                         transactionDate: new Date().toISOString(),
                         description: `Invoice #${newInvoice.invoiceNo} - ${customerName}`,
                         proofImage: undefined // Optional for system generated
@@ -203,7 +207,7 @@ export async function PATCH(req: Request) {
                     type: 'in',
                     category: safeCategory as any,
                     amount: updatedInvoice.totalAmount,
-                    currency: updatedInvoice.currency as any,
+                    currency: normalizeCurrency(updatedInvoice.currency),
                     transactionDate: new Date().toISOString(),
                     description: `Invoice #${updatedInvoice.invoiceNo} - ${updatedInvoice.customerName}`,
                 },
@@ -290,7 +294,7 @@ export async function PUT(req: Request) {
                 totalAmount,
                 subtotal,
                 discount,
-                currency,
+                currency: normalizeCurrency(currency),
                 notes,
                 salesPersonName: salesperson,
                 invoiceDate: invoiceDate || currentInvoice.invoiceDate
@@ -317,7 +321,7 @@ export async function PUT(req: Request) {
                         id: cashflowQuery.docs[0].id,
                         data: {
                             amount: totalAmount, // Update to the new total amount
-                            currency: currency,
+                            currency: normalizeCurrency(currency),
                         },
                         overrideAccess: true
                     })

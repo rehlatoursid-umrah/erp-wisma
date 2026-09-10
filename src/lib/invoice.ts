@@ -1,6 +1,10 @@
 // Invoice generation service
 // Uses template-based generation for now, will integrate with @react-pdf/renderer
 
+import { CurrencyCode, DEFAULT_CURRENCY, formatCurrency } from './currency'
+
+export { formatCurrency }
+
 export interface InvoiceData {
     invoiceNo: string
     customerName: string
@@ -13,7 +17,7 @@ export interface InvoiceData {
         subtotal: number
     }[]
     totalAmount: number
-    currency: 'EGP' | 'USD'
+    currency: CurrencyCode
     paymentStatus: 'pending' | 'partial' | 'paid'
     createdAt: Date
     dueDate?: Date
@@ -27,19 +31,11 @@ export function generateInvoiceNumber(): string {
     return `INV-${dateStr}-${random}`
 }
 
-export function formatCurrency(amount: number, currency: 'EGP' | 'USD'): string {
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: currency,
-        minimumFractionDigits: 0,
-    }).format(amount)
-}
-
 export function createInvoiceData(
     customerName: string,
     customerWA: string,
     items: { description: string; quantity: number; unitPrice: number }[],
-    currency: 'EGP' | 'USD' = 'EGP'
+    currency: CurrencyCode = DEFAULT_CURRENCY
 ): InvoiceData {
     const calculatedItems = items.map(item => ({
         ...item,

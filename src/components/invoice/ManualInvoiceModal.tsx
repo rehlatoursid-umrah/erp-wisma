@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { Loader2, Trash2, Plus, Printer, Save } from 'lucide-react'
+import { CURRENCIES, DEFAULT_CURRENCY, normalizeCurrency } from '@/lib/currency'
 import './manual-invoice-modal.css'
 
 interface ManualInvoiceModalProps {
@@ -124,7 +125,7 @@ export default function ManualInvoiceModal({ isOpen, onClose, onSuccess, initial
 
     const [activeDropdown, setActiveDropdown] = useState<number | null>(null)
 
-    const [currency, setCurrency] = useState('EGP')
+    const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCY)
     const [discountType, setDiscountType] = useState<'amount' | 'percent'>('amount')
     const [discountValue, setDiscountValue] = useState(0)
     const [paymentReceived, setPaymentReceived] = useState(false)
@@ -169,7 +170,7 @@ export default function ManualInvoiceModal({ isOpen, onClose, onSuccess, initial
                 setInvoiceDate(parsedDate);
                 setSalesperson(initialData.salesPersonName || initialData.salesperson || '')
                 setBookingType(initialData.bookingType || 'manual')
-                setCurrency(initialData.currency || 'EGP')
+                setCurrency(normalizeCurrency(initialData.currency))
 
                 if (initialData.items && Array.isArray(initialData.items)) {
                     setItems(initialData.items.map((i: any, idx: number) => ({
@@ -194,6 +195,7 @@ export default function ManualInvoiceModal({ isOpen, onClose, onSuccess, initial
                 setItems([{ id: '1', itemName: '', quantity: 1, priceUnit: 0, total: 0 }])
                 setDiscountValue(0)
                 setPaymentReceived(false)
+                setCurrency(DEFAULT_CURRENCY)
             }
         }
     }, [isOpen, initialData])
@@ -374,10 +376,9 @@ export default function ManualInvoiceModal({ isOpen, onClose, onSuccess, initial
                                 value={currency}
                                 onChange={e => setCurrency(e.target.value)}
                             >
-                                <option value="EGP">EGP</option>
-                                <option value="USD">USD</option>
-                                <option value="EUR">EUR</option>
-                                <option value="IDR">IDR</option>
+                                {CURRENCIES.map(c => (
+                                    <option key={c.value} value={c.value}>{c.label}</option>
+                                ))}
                             </select>
                         </div>
                     </div>

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from '../lib/currency'
 
 export const Transactions: CollectionConfig = {
     slug: 'transactions',
@@ -72,12 +73,8 @@ export const Transactions: CollectionConfig = {
         {
             name: 'currency',
             type: 'select',
-            options: [
-                { label: 'USD', value: 'USD' },
-                { label: 'EGP', value: 'EGP' },
-                { label: 'EUR', value: 'EUR' },
-            ],
-            defaultValue: 'EGP',
+            options: CURRENCY_OPTIONS,
+            defaultValue: DEFAULT_CURRENCY,
         },
         {
             name: 'subtotal',

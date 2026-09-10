@@ -1,6 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { NextResponse } from 'next/server'
+import { normalizeCurrency } from '@/lib/currency'
 
 export const dynamic = 'force-dynamic';
 
@@ -93,7 +94,7 @@ export async function POST(req: Request) {
                 category,
                 division: division || undefined,
                 amount: Number(amount),
-                currency,
+                currency: normalizeCurrency(currency),
                 description,
                 quantity:   quantity   ? Number(quantity)   : undefined,
                 unitPrice:  unitPrice  ? Number(unitPrice)  : undefined,

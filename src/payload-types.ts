@@ -58,7 +58,7 @@ export interface Transaction {
         subtotal?: number;
         id?: string;
     }[];
-    currency?: 'USD' | 'EGP';
+    currency?: 'EGP' | 'USD' | 'EUR' | 'IDR';
     totalAmount: number;
     paymentStatus?: 'pending' | 'partial' | 'paid' | 'cancelled';
     paymentMethod?: 'cash' | 'transfer' | 'instapay';
@@ -113,7 +113,7 @@ export interface Cashflow {
     id: string;
     type: 'in' | 'out';
     amount: number;
-    currency?: 'EGP' | 'USD';
+    currency?: 'EGP' | 'USD' | 'EUR' | 'IDR';
     category?: 'piket' | 'petty' | 'salary' | 'operational' | 'maintenance' | 'other';
     description: string;
     transaction?: string | Transaction;

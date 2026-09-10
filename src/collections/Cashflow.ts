@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from '../lib/currency'
 
 export const Cashflow: CollectionConfig = {
     slug: 'cashflow',
@@ -82,13 +83,8 @@ export const Cashflow: CollectionConfig = {
         {
             name: 'currency',
             type: 'select',
-            options: [
-                { label: 'EGP', value: 'EGP' },
-                { label: 'USD', value: 'USD' },
-                { label: 'IDR', value: 'IDR' },
-                { label: 'EUR', value: 'EUR' },
-            ],
-            defaultValue: 'EGP',
+            options: CURRENCY_OPTIONS,
+            defaultValue: DEFAULT_CURRENCY,
         },
         {
             name: 'category',
